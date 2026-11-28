@@ -30,7 +30,7 @@
         {
           "project": "pj_00000000000000000000000001",
           "version": 2,
-          "plan": "p",
+          "plan": "## Goal\nNot decided yet: nothing is recorded for this.\n\n## Scope\nNot decided yet: nothing is recorded for this.\n\n## Decisions and limits\nNot decided yet: nothing is recorded for this.\n\n## Milestones\nNot decided yet: nothing is recorded for this.\n\n## Open questions\nNot decided yet: nothing is recorded for this.\n\n",
           "instruction": "i",
           "change": "ROLLING_UPDATE",
           "based_on": 1,

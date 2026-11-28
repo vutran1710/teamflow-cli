@@ -86,6 +86,11 @@ word for word, and you see what they record.
   are none yet, or the plan changed, derive them from the plan and publish them with `teamflow deliverables
   publish` (`teamflow deliverables validate` checks a draft). Never invent a due date the plan does not support: ask
   the person.
+- Derive milestones and actions only from the Plan's Milestones section, and only from milestones detailed enough to
+  carry actions; a phase that is still vague gets no Deliverables yet. A milestone is detailed enough when it has at
+  least one concrete step. When no milestone qualifies, publish nothing and tell the person the Plan is not yet
+  detailed enough.
+- Follow the project's Instruction when deriving them; it is already in your session's context.
 - Change one milestone with `teamflow deliverables update-milestone`, names with `teamflow deliverables rename`.
   Pass `--base-version`, the version you read (`teamflow deliverables`); when a new version lands, read again first.
 - Report work on an action with `teamflow action result`: DONE, PARTIAL, or BLOCKED with what blocks it. Mark DONE
