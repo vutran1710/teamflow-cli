@@ -195,10 +195,15 @@ func TestApplyProjectUpdated(t *testing.T) {
 	if len(p.Members) != 3 || p.Version != 2 || s.Version != 1 {
 		t.Fatalf("project %+v, state %+v", p, s)
 	}
-	apply(t, st, event(t, "state only")) // the state only
+	stateOnly := event(t, "state only")
+	pu, isPU := stateOnly.(protocol.ProjectUpdated)
+	if !isPU || pu.State == nil || pu.State.Plan == "" {
+		t.Fatalf("golden \"state only\" carries no state: %+v", stateOnly)
+	}
+	apply(t, st, stateOnly) // the state only
 	p, _, _ = st.Project(P)
 	s, _, _ = st.LatestState(P)
-	if p.Version != 2 || s.Version != 2 || s.Plan != "p" {
+	if p.Version != 2 || s.Version != 2 || s.Plan != pu.State.Plan { // the golden's own plan, whatever it holds
 		t.Fatalf("project %+v, state %+v", p, s)
 	}
 	noNotices(t, st, "a") // a new plan reaches sessions through their delta, not as a notice
