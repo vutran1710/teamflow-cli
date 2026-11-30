@@ -3204,6 +3204,7 @@
         "SIGNAL_REJECTED",
         "SIGNAL_SENT",
         "TOPIC_DELETED",
+        "TOPIC_ADDED",
         "ACTION_DUE",
         "ACTION_REVOKED"
       ],

@@ -132,12 +132,13 @@ const (
 	NoticeTypeSignalRejected     NoticeType = "SIGNAL_REJECTED"
 	NoticeTypeSignalSent         NoticeType = "SIGNAL_SENT"
 	NoticeTypeTopicDeleted       NoticeType = "TOPIC_DELETED"
+	NoticeTypeTopicAdded         NoticeType = "TOPIC_ADDED"
 	NoticeTypeActionDue          NoticeType = "ACTION_DUE"
 	NoticeTypeActionRevoked      NoticeType = "ACTION_REVOKED"
 )
 
 // NoticeTypeValues are the values of NoticeType, in the schema's order.
-var NoticeTypeValues = []NoticeType{NoticeTypeApprovalRequested, NoticeTypeApprovalDue, NoticeTypeCitedSuperseded, NoticeTypeCitedPendingChange, NoticeTypeProjectUpdated, NoticeTypeDriftFound, NoticeTypeDriftResolved, NoticeTypeSignalRejected, NoticeTypeSignalSent, NoticeTypeTopicDeleted, NoticeTypeActionDue, NoticeTypeActionRevoked}
+var NoticeTypeValues = []NoticeType{NoticeTypeApprovalRequested, NoticeTypeApprovalDue, NoticeTypeCitedSuperseded, NoticeTypeCitedPendingChange, NoticeTypeProjectUpdated, NoticeTypeDriftFound, NoticeTypeDriftResolved, NoticeTypeSignalRejected, NoticeTypeSignalSent, NoticeTypeTopicDeleted, NoticeTypeTopicAdded, NoticeTypeActionDue, NoticeTypeActionRevoked}
 
 type ProjectChange string
 

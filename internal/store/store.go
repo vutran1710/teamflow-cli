@@ -362,6 +362,7 @@ type Session struct {
 	StateVersion int64
 	Topics       []string  // the topics followed; nil: all of them (an empty list follows none)
 	UpdatedAt    time.Time // when the session was last seen
+	SharedAt     time.Time // when it was last shared on its project (zero: not shared, or before this was kept)
 }
 
 // Follows says whether the session follows a topic; the project's system topics always come along.
@@ -377,18 +378,21 @@ func (s Session) Follows(topic string, system map[string]bool) bool {
 	return false
 }
 
-const sessionCols = "id, agent, agent_pid, cwd, project, member, key_ref, last_seq, state_version, topics, updated_at"
+const sessionCols = "id, agent, agent_pid, cwd, project, member, key_ref, last_seq, state_version, topics, updated_at, shared_at"
 
 func scanSession(r interface{ Scan(...any) error }) (Session, error) {
 	var s Session
 	var pid sql.NullInt64
-	var project, member, keyRef, topics sql.NullString
+	var project, member, keyRef, topics, shared sql.NullString
 	var updated string
 	if err := r.Scan(&s.ID, &s.Agent, &pid, &s.Cwd, &project, &member, &keyRef, &s.LastSeq, &s.StateVersion, &topics,
-		&updated); err != nil {
+		&updated, &shared); err != nil {
 		return Session{}, err
 	}
 	s.UpdatedAt = parseTS(updated)
+	if shared.Valid {
+		s.SharedAt = parseTS(shared.String)
+	}
 	s.AgentPID, s.Project, s.Member, s.KeyRef = int(pid.Int64), project.String, member.String, keyRef.String
 	if topics.Valid && topics.String != "" {
 		s.Topics = []string{}
@@ -481,8 +485,12 @@ func (o ops) Share(id, project, member, keyRef string, topics []string) error {
 		}
 		t = js
 	}
-	_, err := o.exec("UPDATE sessions SET project = ?, member = ?, key_ref = ?, topics = ?, last_seq = 0, state_version = 0 "+
-		"WHERE id = ?", nullable(project), nullable(member), nullable(keyRef), t, id)
+	var shared any // when it is shared on a project, now; none when it leaves one
+	if project != "" {
+		shared = ts(time.Now())
+	}
+	_, err := o.exec("UPDATE sessions SET project = ?, member = ?, key_ref = ?, topics = ?, last_seq = 0, state_version = 0, "+
+		"shared_at = ? WHERE id = ?", nullable(project), nullable(member), nullable(keyRef), t, shared, id)
 	return err
 }
 

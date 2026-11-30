@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/vutran1710/teamflow-cli/internal/protocol"
 	"github.com/vutran1710/teamflow-cli/internal/store"
@@ -217,6 +218,64 @@ func TestApplyTopicUpdated(t *testing.T) {
 	if len(ts) != 1 || ts[0].ID != T1 || ts[0].Name != "Plan" || !ts[0].System {
 		t.Fatalf("topics %+v", ts)
 	}
+}
+
+// topicAdded is a topic.updated event for a new, non-system topic T2 created at `created`.
+func topicAdded(t *testing.T, created string) protocol.TopicUpdatedEvent {
+	t.Helper()
+	ev := event(t, "system topic").(protocol.TopicUpdatedEvent)
+	ev.Seq = 7
+	ev.Topic.ID, ev.Topic.Name, ev.Topic.Description, ev.Topic.System = T2, "Billing", "Invoices and refunds", false
+	ev.Topic.CreatedAt, ev.Topic.UpdatedAt = created, created
+	return ev
+}
+
+func TestApplyTopicAdded(t *testing.T) {
+	later := time.Now().Add(time.Minute).UTC().Format(time.RFC3339)
+	st := openStore(t)
+	putTopic(t, st, T1, "Rounding", false)
+	share(t, st, "a", P, M1, nil)
+	share(t, st, "b", P, M2, []string{T1})
+	share(t, st, "elsewhere", P2, M1, nil)
+	apply(t, st, topicAdded(t, later))
+	head := `New topic "Billing" in this project: Invoices and refunds [` + T2 + `]. `
+	onlyNotice(t, st, "a", protocol.NoticeTypeTopicAdded, T2,
+		head+"This session follows every topic, so it is one of this session's topics now.")
+	onlyNotice(t, st, "b", protocol.NoticeTypeTopicAdded, T2,
+		head+"This session does not follow it. Tell the person; they add it with /teamf project, listing it with "+
+			"the topics they keep. Do not change this session's topics yourself.")
+	noNotices(t, st, "elsewhere")
+	if s, _, _ := st.Session("b"); len(s.Topics) != 1 || s.Topics[0] != T1 {
+		t.Fatalf("b's topics changed: %v", s.Topics)
+	}
+
+	// The same topic again (renamed, closed, reopened, or the event sent twice): already held, no notice.
+	again := topicAdded(t, later)
+	again.Topic.Closed = true
+	apply(t, st, again)
+	if got := notices(t, st, "a"); len(got) != 1 {
+		t.Fatalf("a told again: %+v", got)
+	}
+
+	// A topic made before the session was shared (a first sync, or a replay after a reset): no notice.
+	st2 := openStore(t)
+	share(t, st2, "a", P, M1, nil)
+	apply(t, st2, topicAdded(t, "2026-01-15T09:00:00Z"))
+	noNotices(t, st2, "a")
+	if ts, _ := st2.Topics(P); len(ts) != 1 || ts[0].ID != T2 {
+		t.Fatalf("topic not stored: %+v", ts)
+	}
+
+	// A system topic, or one whose creation time cannot be read: no notice.
+	st3 := openStore(t)
+	share(t, st3, "a", P, M1, nil)
+	system := topicAdded(t, later)
+	system.Topic.System = true
+	apply(t, st3, system)
+	unreadable := topicAdded(t, "yesterday")
+	unreadable.Topic.ID = T1
+	apply(t, st3, unreadable)
+	noNotices(t, st3, "a")
 }
 
 func TestApplyTopicDeleted(t *testing.T) {

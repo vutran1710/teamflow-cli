@@ -66,7 +66,7 @@ func Apply(tx *store.Tx, ev protocol.SyncEvent, now time.Time) error {
 		}
 		return nil
 	case protocol.TopicUpdatedEvent:
-		return tx.PutTopic(e.Topic)
+		return topicUpdated(tx, e.Topic, now)
 	case protocol.TopicDeletedEvent:
 		return topicDeleted(tx, e, now)
 	case protocol.DriftFound:
@@ -284,6 +284,51 @@ func stateChanged(tx *store.Tx, e protocol.SignalStateChanged, now time.Time) er
 	for _, sess := range sortedKeys(citing) {
 		if err := tx.Notice(sess, protocol.NoticeTypeCitedSuperseded, e.Signal, fmt.Sprintf(
 			"Stale citation: you cite %s, which was superseded; %s.", e.Signal, nowIn), now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// TopicAddedText is the notice for a topic added to a session's project: the session's topics never change, so a
+// session that follows chosen topics is told how the person adds it.
+func TopicAddedText(t protocol.Topic, followsAll bool) string {
+	head := fmt.Sprintf("New topic \"%s\" in this project: %s [%s]. ", t.Name, t.Description, t.ID)
+	if followsAll {
+		return head + "This session follows every topic, so it is one of this session's topics now."
+	}
+	return head + "This session does not follow it. Tell the person; they add it with /teamf project, listing it " +
+		"with the topics they keep. Do not change this session's topics yourself."
+}
+
+// topicUpdated stores a topic and, when the replica did not hold it, tells each session on the project that was
+// shared before it was created: a topic made earlier was there when the session started (a first sync or a replay
+// after a reset brings those in too). A system topic, or one whose creation time cannot be read, tells no one.
+func topicUpdated(tx *store.Tx, t protocol.Topic, now time.Time) error {
+	topics, err := tx.Topics(t.Project)
+	if err != nil {
+		return err
+	}
+	held := false
+	for _, have := range topics {
+		held = held || have.ID == t.ID
+	}
+	if err := tx.PutTopic(t); err != nil {
+		return err
+	}
+	created, err := time.Parse(time.RFC3339, t.CreatedAt)
+	if held || t.System || err != nil {
+		return nil
+	}
+	sessions, err := tx.SessionsOn(t.Project)
+	if err != nil {
+		return err
+	}
+	for _, s := range sessions {
+		if s.SharedAt.IsZero() || !created.After(s.SharedAt) {
+			continue
+		}
+		if err := tx.Notice(s.ID, protocol.NoticeTypeTopicAdded, t.ID, TopicAddedText(t, s.Topics == nil), now); err != nil {
 			return err
 		}
 	}
