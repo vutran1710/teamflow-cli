@@ -1427,3 +1427,46 @@ func TestLegacyDriftActsGetTheirProject(t *testing.T) {
 		t.Fatalf("drift acts %+v", all)
 	}
 }
+
+// Sessions shared before shared_at was kept take their last-seen time, so a topic added after the upgrade still
+// reaches them; one not shared keeps none. Share sets it; leaving the project clears it.
+func TestSessionSharedAt(t *testing.T) {
+	dir := t.TempDir()
+	db, err := sql.Open("sqlite", "file:"+filepath.Join(dir, FileName))
+	must(t, err)
+	stmts := []string{"CREATE TABLE " + migrationsTable + " (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)"}
+	for _, n := range []string{"0001_init.sql", "0002_project_key_binding.sql", "0003_outbox_method.sql",
+		"0004_outbox_binding.sql", "0005_outbox_alone.sql"} {
+		body, err := os.ReadFile(filepath.Join("migrations", n))
+		must(t, err)
+		stmts = append(stmts, string(body), "INSERT INTO "+migrationsTable+" VALUES ('"+n+"', '2026-11-01T00:00:00Z')")
+	}
+	stmts = append(stmts,
+		"INSERT INTO sessions (id, agent, cwd, project, member, key_ref, started_at, updated_at) VALUES "+
+			"('ss_on', 'claude', '', 'pj_a', 'mb_1', 'ref', '2026-11-01T00:00:00.000000Z', '2026-11-02T00:00:00.000000Z')",
+		"INSERT INTO sessions (id, agent, cwd, started_at, updated_at) VALUES "+
+			"('ss_off', 'claude', '', '2026-11-01T00:00:00.000000Z', '2026-11-02T00:00:00.000000Z')")
+	for _, q := range stmts {
+		_, err = db.Exec(q)
+		must(t, err)
+	}
+	must(t, db.Close())
+	st := open(t, dir)
+	on, _, err := st.Session("ss_on")
+	must(t, err)
+	if want := time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC); !on.SharedAt.Equal(want) {
+		t.Fatalf("a shared session from before: shared_at %v, want %v", on.SharedAt, want)
+	}
+	if off, _, _ := st.Session("ss_off"); !off.SharedAt.IsZero() {
+		t.Fatalf("a session not shared: shared_at %v", off.SharedAt)
+	}
+	before := time.Now().Add(-time.Second)
+	must(t, st.Share("ss_off", "pj_a", "mb_1", "ref", nil))
+	if s, _, _ := st.Session("ss_off"); !s.SharedAt.After(before) {
+		t.Fatalf("Share did not set shared_at: %v", s.SharedAt)
+	}
+	must(t, st.Share("ss_off", "", "", "", nil))
+	if s, _, _ := st.Session("ss_off"); !s.SharedAt.IsZero() {
+		t.Fatalf("leaving the project kept shared_at: %v", s.SharedAt)
+	}
+}
