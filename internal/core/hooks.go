@@ -843,7 +843,7 @@ func (c *Core) staleCitations(sess store.Session) ([]staleCitation, error) {
 		}
 		var current *protocol.StoredSignal
 		for i := range chain {
-			if chain[i].State == protocol.SignalStateInForce {
+			if chain[i].State == protocol.SignalStateInForce || chain[i].State == protocol.SignalStateAnswered {
 				current = &chain[i]
 				break
 			}

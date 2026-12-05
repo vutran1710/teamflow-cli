@@ -164,3 +164,41 @@ func TestHookPathsSadPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A citation superseded by a question now ANSWERED points at that version: answered counts as in force.
+func TestStaleCitationToAnAnsweredQuestion(t *testing.T) {
+	c := open(t, offlineCfg())
+	seedProject(t, c)
+	if _, err := c.St.UpsertSession("s1", "agent", 0, "", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.St.Share("s1", P, tM1, "ref", nil); err != nil {
+		t.Fatal(err)
+	}
+	old, answered := "sg_00000000000000000000000OLD", "sg_00000000000000000000000NEW"
+	accept(t, c, old, "Old", 1, protocol.SignalStateInForce, "", "")
+	if _, err := c.Cite("s1", []string{old}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.St.SetSignalState(old, protocol.SignalStateSuperseded, 2); err != nil {
+		t.Fatal(err)
+	}
+	accept(t, c, answered, "New", 2, protocol.SignalStateAnswered, old, "")
+	sess, _, err := c.St.Session("s1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stale, err := c.staleCitations(sess)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stale) != 1 || stale[0].current == nil || stale[0].current.Signal.ID != answered {
+		t.Fatalf("stale %+v", stale)
+	}
+	if _, err := c.Cite("s1", []string{answered}); err != nil {
+		t.Fatal(err)
+	}
+	if stale, _ = c.staleCitations(sess); len(stale) != 0 {
+		t.Fatalf("already cites the answered version: %+v", stale)
+	}
+}
