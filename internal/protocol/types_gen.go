@@ -393,7 +393,7 @@ func (u UnknownSignalBody) MarshalJSON() ([]byte, error) { return rawOrNull(u.Ra
 // shapesSignalBody: without its tag, a value is the one variant it fits exactly (all its required
 // fields, and only fields that variant has); several or none is unknown, never a guess.
 var shapesSignalBody = []shape{
-	{tag: "key_points.v1", required: []string{"summary", "points"}, fields: []string{"type", "summary", "points", "why"}, closed: true},
+	{tag: "key_points.v1", required: []string{"summary", "points"}, fields: []string{"type", "summary", "points", "why", "suggestions"}, closed: true},
 	{tag: "comment.v1", required: []string{"text"}, fields: []string{"type", "text"}, closed: true},
 	{tag: "artifact.v1", required: []string{"name", "kind", "summary"}, fields: []string{"type", "name", "kind", "summary", "points", "stored", "url", "media_type", "size", "sha256"}, closed: true},
 	{tag: "action_result.v1", required: []string{"action", "outcome", "summary"}, fields: []string{"type", "action", "outcome", "summary", "points", "blocker"}, closed: true},
@@ -2028,10 +2028,11 @@ func NewKeyFetch() KeyFetch {
 }
 
 type KeyPointsBody struct {
-	Type    string   `json:"type"`
-	Summary string   `json:"summary"`
-	Points  []string `json:"points"`
-	Why     string   `json:"why"`
+	Type        string   `json:"type"`
+	Summary     string   `json:"summary"`
+	Points      []string `json:"points"`
+	Why         string   `json:"why"`
+	Suggestions []string `json:"suggestions"`
 }
 
 // NewKeyPointsBody gives a KeyPointsBody holding the schema's defaults. Build values to send with it: a field left at
@@ -2058,6 +2059,9 @@ func (v KeyPointsBody) MarshalJSON() ([]byte, error) {
 	}
 	if p.Points == nil {
 		p.Points = []string{}
+	}
+	if p.Suggestions == nil {
+		p.Suggestions = []string{}
 	}
 	return json.Marshal(p)
 }

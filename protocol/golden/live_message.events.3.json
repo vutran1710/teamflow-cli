@@ -21,7 +21,8 @@
               "points": [
                 "Every currency"
               ],
-              "why": ""
+              "why": "",
+              "suggestions": []
             },
             "refs": [],
             "supersedes": null,

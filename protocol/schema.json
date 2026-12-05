@@ -2736,6 +2736,17 @@
           "minLength": 0,
           "title": "Why",
           "type": "string"
+        },
+        "suggestions": {
+          "default": [],
+          "items": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Suggestions",
+          "type": "array"
         }
       },
       "required": [
