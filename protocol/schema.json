@@ -989,6 +989,52 @@
       "title": "AdminRows",
       "type": "object"
     },
+    "AnswerBody": {
+      "additionalProperties": false,
+      "description": "An ANSWER to the question first in its refs: what was picked, and its text (required for a custom one).",
+      "properties": {
+        "type": {
+          "const": "answer.v1",
+          "default": "answer.v1",
+          "title": "Type",
+          "type": "string"
+        },
+        "pick": {
+          "enum": [
+            "yes",
+            "no",
+            "choice",
+            "custom"
+          ],
+          "title": "Pick",
+          "type": "string"
+        },
+        "choice": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choice"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pick"
+      ],
+      "title": "AnswerBody",
+      "type": "object"
+    },
     "ApprovalRequest": {
       "additionalProperties": false,
       "properties": {
@@ -1693,6 +1739,34 @@
         "content_b64"
       ],
       "title": "AvatarSet",
+      "type": "object"
+    },
+    "Choices": {
+      "additionalProperties": false,
+      "description": "A question answered by one of 2 to 4 choices the asking AI wrote (or in the person's own words).",
+      "properties": {
+        "type": {
+          "const": "choices",
+          "default": "choices",
+          "title": "Type",
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Choices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "choices"
+      ],
+      "title": "Choices",
       "type": "object"
     },
     "CommentBody": {
@@ -2736,17 +2810,6 @@
           "minLength": 0,
           "title": "Why",
           "type": "string"
-        },
-        "suggestions": {
-          "default": [],
-          "items": {
-            "maxLength": 150,
-            "minLength": 1,
-            "type": "string"
-          },
-          "maxItems": 4,
-          "title": "Suggestions",
-          "type": "array"
         }
       },
       "required": [
@@ -4045,6 +4108,67 @@
       "title": "Provenance",
       "type": "object"
     },
+    "QuestionBody": {
+      "additionalProperties": false,
+      "description": "A QUESTION with the answers it expects; a custom answer is always possible.",
+      "properties": {
+        "type": {
+          "const": "question.v1",
+          "default": "question.v1",
+          "title": "Type",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        },
+        "why": {
+          "default": "",
+          "maxLength": 240,
+          "minLength": 0,
+          "title": "Why",
+          "type": "string"
+        },
+        "form": {
+          "discriminator": {
+            "mapping": {
+              "choices": "#/$defs/Choices",
+              "yes_no": "#/$defs/YesNo"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/YesNo"
+            },
+            {
+              "$ref": "#/$defs/Choices"
+            }
+          ],
+          "title": "Form"
+        }
+      },
+      "required": [
+        "summary",
+        "points",
+        "form"
+      ],
+      "title": "QuestionBody",
+      "type": "object"
+    },
     "RejectReason": {
       "enum": [
         "SCHEMA_VIOLATION",
@@ -4405,6 +4529,12 @@
                 },
                 {
                   "$ref": "#/$defs/CommentBody"
+                },
+                {
+                  "$ref": "#/$defs/QuestionBody"
+                },
+                {
+                  "$ref": "#/$defs/AnswerBody"
                 },
                 {
                   "$ref": "#/$defs/ArtifactBody"
@@ -5871,6 +6001,20 @@
         "instruction"
       ],
       "title": "WriteState",
+      "type": "object"
+    },
+    "YesNo": {
+      "additionalProperties": false,
+      "description": "A question answered yes or no (or in the person's own words).",
+      "properties": {
+        "type": {
+          "const": "yes_no",
+          "default": "yes_no",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "YesNo",
       "type": "object"
     }
   }

@@ -291,6 +291,48 @@ func DecodeLiveMessage(raw json.RawMessage) (LiveMessage, error) {
 	return UnknownLiveMessage{Tag: tag, Raw: cloneRaw(raw)}, nil
 }
 
+// QuestionBodyForm: one of YesNo, Choices.
+type QuestionBodyForm interface {
+	isQuestionBodyForm()
+}
+
+func (YesNo) isQuestionBodyForm()   {}
+func (Choices) isQuestionBodyForm() {}
+
+// UnknownQuestionBodyForm is a QuestionBodyForm variant this client does not know (from a newer server): kept as sent, never an error.
+type UnknownQuestionBodyForm struct {
+	Tag string
+	Raw json.RawMessage
+}
+
+func (UnknownQuestionBodyForm) isQuestionBodyForm() {}
+
+// MarshalJSON gives back the JSON as it was received.
+func (u UnknownQuestionBodyForm) MarshalJSON() ([]byte, error) { return rawOrNull(u.Raw), nil }
+
+// DecodeQuestionBodyForm decodes one QuestionBodyForm; a variant this client does not know is a UnknownQuestionBodyForm.
+func DecodeQuestionBodyForm(raw json.RawMessage) (QuestionBodyForm, error) {
+	tag, err := unionTag(raw, "type")
+	if err != nil {
+		return nil, fmt.Errorf("QuestionBodyForm: %w", err)
+	}
+	switch tag {
+	case "yes_no":
+		var v YesNo
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return nil, fmt.Errorf("QuestionBodyForm yes_no: %w", err)
+		}
+		return v, nil
+	case "choices":
+		var v Choices
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return nil, fmt.Errorf("QuestionBodyForm choices: %w", err)
+		}
+		return v, nil
+	}
+	return UnknownQuestionBodyForm{Tag: tag, Raw: cloneRaw(raw)}, nil
+}
+
 // RunnerCompleteOutput: one of RollingUpdateOutput.
 type RunnerCompleteOutput interface {
 	isRunnerCompleteOutput()
@@ -368,13 +410,15 @@ func DecodeSignalAbout(raw json.RawMessage) (SignalAbout, error) {
 	return UnknownSignalAbout{Raw: cloneRaw(raw)}, nil
 }
 
-// SignalBody: one of KeyPointsBody, CommentBody, ArtifactBody, ActionResultBody, ActionRevokeBody.
+// SignalBody: one of KeyPointsBody, CommentBody, QuestionBody, AnswerBody, ArtifactBody, ActionResultBody, ActionRevokeBody.
 type SignalBody interface {
 	isSignalBody()
 }
 
 func (KeyPointsBody) isSignalBody()    {}
 func (CommentBody) isSignalBody()      {}
+func (QuestionBody) isSignalBody()     {}
+func (AnswerBody) isSignalBody()       {}
 func (ArtifactBody) isSignalBody()     {}
 func (ActionResultBody) isSignalBody() {}
 func (ActionRevokeBody) isSignalBody() {}
@@ -393,8 +437,10 @@ func (u UnknownSignalBody) MarshalJSON() ([]byte, error) { return rawOrNull(u.Ra
 // shapesSignalBody: without its tag, a value is the one variant it fits exactly (all its required
 // fields, and only fields that variant has); several or none is unknown, never a guess.
 var shapesSignalBody = []shape{
-	{tag: "key_points.v1", required: []string{"summary", "points"}, fields: []string{"type", "summary", "points", "why", "suggestions"}, closed: true},
+	{tag: "key_points.v1", required: []string{"summary", "points"}, fields: []string{"type", "summary", "points", "why"}, closed: true},
 	{tag: "comment.v1", required: []string{"text"}, fields: []string{"type", "text"}, closed: true},
+	{tag: "question.v1", required: []string{"summary", "points", "form"}, fields: []string{"type", "summary", "points", "why", "form"}, closed: true},
+	{tag: "answer.v1", required: []string{"pick"}, fields: []string{"type", "pick", "choice", "text"}, closed: true},
 	{tag: "artifact.v1", required: []string{"name", "kind", "summary"}, fields: []string{"type", "name", "kind", "summary", "points", "stored", "url", "media_type", "size", "sha256"}, closed: true},
 	{tag: "action_result.v1", required: []string{"action", "outcome", "summary"}, fields: []string{"type", "action", "outcome", "summary", "points", "blocker"}, closed: true},
 	{tag: "action_revoke.v1", required: []string{"action", "reason"}, fields: []string{"type", "action", "reason"}, closed: true},
@@ -420,6 +466,18 @@ func DecodeSignalBody(raw json.RawMessage) (SignalBody, error) {
 		var v CommentBody
 		if err := json.Unmarshal(raw, &v); err != nil {
 			return nil, fmt.Errorf("SignalBody comment.v1: %w", err)
+		}
+		return v, nil
+	case "question.v1":
+		var v QuestionBody
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return nil, fmt.Errorf("SignalBody question.v1: %w", err)
+		}
+		return v, nil
+	case "answer.v1":
+		var v AnswerBody
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return nil, fmt.Errorf("SignalBody answer.v1: %w", err)
 		}
 		return v, nil
 	case "artifact.v1":
@@ -1121,6 +1179,39 @@ func (v AdminRows) MarshalJSON() ([]byte, error) {
 	return json.Marshal(p)
 }
 
+// AnswerBody: An ANSWER to the question first in its refs: what was picked, and its text (required for a custom one).
+type AnswerBody struct {
+	Type   string `json:"type"`
+	Pick   string `json:"pick"`
+	Choice *int64 `json:"choice"`
+	Text   string `json:"text"`
+}
+
+// NewAnswerBody gives a AnswerBody holding the schema's defaults. Build values to send with it: a field left at
+// Go's zero value is sent as that value, not as the server's default.
+func NewAnswerBody() AnswerBody {
+	return AnswerBody{Type: "answer.v1"}
+}
+
+func (v *AnswerBody) UnmarshalJSON(data []byte) error {
+	type plain AnswerBody
+	w := plain(NewAnswerBody())
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	*v = AnswerBody(w)
+	return nil
+}
+
+func (v AnswerBody) MarshalJSON() ([]byte, error) {
+	type plain AnswerBody
+	p := plain(v)
+	if p.Type == "" {
+		p.Type = "answer.v1"
+	}
+	return json.Marshal(p)
+}
+
 type ApprovalRequest struct {
 	Approvers []string `json:"approvers"`
 	Required  int64    `json:"required"`
@@ -1414,6 +1505,40 @@ type AvatarSet struct {
 // Go's zero value is sent as that value, not as the server's default.
 func NewAvatarSet() AvatarSet {
 	return AvatarSet{}
+}
+
+// Choices: A question answered by one of 2 to 4 choices the asking AI wrote (or in the person's own words).
+type Choices struct {
+	Type    string   `json:"type"`
+	Choices []string `json:"choices"`
+}
+
+// NewChoices gives a Choices holding the schema's defaults. Build values to send with it: a field left at
+// Go's zero value is sent as that value, not as the server's default.
+func NewChoices() Choices {
+	return Choices{Type: "choices"}
+}
+
+func (v *Choices) UnmarshalJSON(data []byte) error {
+	type plain Choices
+	w := plain(NewChoices())
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	*v = Choices(w)
+	return nil
+}
+
+func (v Choices) MarshalJSON() ([]byte, error) {
+	type plain Choices
+	p := plain(v)
+	if p.Type == "" {
+		p.Type = "choices"
+	}
+	if p.Choices == nil {
+		p.Choices = []string{}
+	}
+	return json.Marshal(p)
 }
 
 // CommentBody: A comment typed by a person in the web app: free text; its first line is the signal's title.
@@ -2028,11 +2153,10 @@ func NewKeyFetch() KeyFetch {
 }
 
 type KeyPointsBody struct {
-	Type        string   `json:"type"`
-	Summary     string   `json:"summary"`
-	Points      []string `json:"points"`
-	Why         string   `json:"why"`
-	Suggestions []string `json:"suggestions"`
+	Type    string   `json:"type"`
+	Summary string   `json:"summary"`
+	Points  []string `json:"points"`
+	Why     string   `json:"why"`
 }
 
 // NewKeyPointsBody gives a KeyPointsBody holding the schema's defaults. Build values to send with it: a field left at
@@ -2059,9 +2183,6 @@ func (v KeyPointsBody) MarshalJSON() ([]byte, error) {
 	}
 	if p.Points == nil {
 		p.Points = []string{}
-	}
-	if p.Suggestions == nil {
-		p.Suggestions = []string{}
 	}
 	return json.Marshal(p)
 }
@@ -2688,6 +2809,51 @@ func (v Provenance) MarshalJSON() ([]byte, error) {
 	p := plain(v)
 	if p.States == nil {
 		p.States = []ProjectState{}
+	}
+	return json.Marshal(p)
+}
+
+// QuestionBody: A QUESTION with the answers it expects; a custom answer is always possible.
+type QuestionBody struct {
+	Type    string           `json:"type"`
+	Summary string           `json:"summary"`
+	Points  []string         `json:"points"`
+	Why     string           `json:"why"`
+	Form    QuestionBodyForm `json:"form"`
+}
+
+// NewQuestionBody gives a QuestionBody holding the schema's defaults. Build values to send with it: a field left at
+// Go's zero value is sent as that value, not as the server's default.
+func NewQuestionBody() QuestionBody {
+	return QuestionBody{Type: "question.v1"}
+}
+
+func (v *QuestionBody) UnmarshalJSON(data []byte) error {
+	type plain QuestionBody
+	var w struct {
+		plain
+		Form json.RawMessage `json:"form"`
+	}
+	w.plain = plain(NewQuestionBody())
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	*v = QuestionBody(w.plain)
+	var err error
+	if v.Form, err = decodeOne(w.Form, DecodeQuestionBodyForm); err != nil {
+		return fmt.Errorf("QuestionBody.form: %w", err)
+	}
+	return nil
+}
+
+func (v QuestionBody) MarshalJSON() ([]byte, error) {
+	type plain QuestionBody
+	p := plain(v)
+	if p.Type == "" {
+		p.Type = "question.v1"
+	}
+	if p.Points == nil {
+		p.Points = []string{}
 	}
 	return json.Marshal(p)
 }
@@ -3530,6 +3696,36 @@ func NewWriteState() WriteState {
 	return WriteState{}
 }
 
+// YesNo: A question answered yes or no (or in the person's own words).
+type YesNo struct {
+	Type string `json:"type"`
+}
+
+// NewYesNo gives a YesNo holding the schema's defaults. Build values to send with it: a field left at
+// Go's zero value is sent as that value, not as the server's default.
+func NewYesNo() YesNo {
+	return YesNo{Type: "yes_no"}
+}
+
+func (v *YesNo) UnmarshalJSON(data []byte) error {
+	type plain YesNo
+	w := plain(NewYesNo())
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	*v = YesNo(w)
+	return nil
+}
+
+func (v YesNo) MarshalJSON() ([]byte, error) {
+	type plain YesNo
+	p := plain(v)
+	if p.Type == "" {
+		p.Type = "yes_no"
+	}
+	return json.Marshal(p)
+}
+
 // newDef gives a new value of the Go type of a $def (unions excepted), holding its defaults, or nil.
 func newDef(name string) any {
 	switch name {
@@ -3617,6 +3813,9 @@ func newDef(name string) any {
 	case "AdminRows":
 		v := NewAdminRows()
 		return &v
+	case "AnswerBody":
+		v := NewAnswerBody()
+		return &v
 	case "ApprovalRequest":
 		v := NewApprovalRequest()
 		return &v
@@ -3665,6 +3864,9 @@ func newDef(name string) any {
 		return &v
 	case "AvatarSet":
 		v := NewAvatarSet()
+		return &v
+	case "Choices":
+		v := NewChoices()
 		return &v
 	case "CommentBody":
 		v := NewCommentBody()
@@ -3859,6 +4061,9 @@ func newDef(name string) any {
 	case "Provenance":
 		v := NewProvenance()
 		return &v
+	case "QuestionBody":
+		v := NewQuestionBody()
+		return &v
 	case "RejectReason":
 		return new(RejectReason)
 	case "RemoveMember":
@@ -3979,6 +4184,9 @@ func newDef(name string) any {
 		return &v
 	case "WriteState":
 		v := NewWriteState()
+		return &v
+	case "YesNo":
+		v := NewYesNo()
 		return &v
 	}
 	return nil
