@@ -29,8 +29,8 @@
           "state": {
             "project": "pj_00000000000000000000000001",
             "version": 1,
-            "plan": "Ship v1",
-            "instruction": "Be brief",
+            "plan": "",
+            "instruction": "",
             "change": "CREATED",
             "based_on": null,
             "checkpoint_seq": 0,
@@ -103,18 +103,26 @@
               "id": "sg_00000000000000000000000001",
               "project": "pj_00000000000000000000000001",
               "topic": "tp_00000000000000000000000002",
-              "kind": "QUESTION",
-              "title": "Which carrier?",
+              "kind": "ARTIFACT",
+              "title": "Artifact spec.md",
               "body": {
-                "type": "question.v1",
-                "summary": "We need one before the rates table",
+                "type": "artifact.v1",
+                "name": "spec.md",
+                "kind": "TEXT",
+                "summary": "The spec.md",
                 "points": [
-                  "Rates differ by region"
+                  "One point"
                 ],
-                "why": "",
-                "form": {
-                  "type": "yes_no"
-                }
+                "stored": {
+                  "key": "og_00000000000000000000000001/pj_00000000000000000000000001/sg_00000000000000000000000001/sg_00000000000000000000000001",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+                  "media_type": "text/markdown",
+                  "size": 2
+                },
+                "url": null,
+                "media_type": null,
+                "size": null,
+                "sha256": null
               },
               "refs": [],
               "supersedes": null,
@@ -125,7 +133,7 @@
             },
             "author": {
               "member": "mb_00000000000000000000000001",
-              "client_session": "sess-1",
+              "client_session": "s1",
               "actor": "AGENT"
             },
             "received_at": "2026-01-15T09:00:02Z",
@@ -133,7 +141,7 @@
             "chain": "sg_00000000000000000000000001",
             "chain_version": 1,
             "state": "IN_FORCE",
-            "content_hash": "0000000000000000000000000000000000000000000000000000000000000001"
+            "content_hash": "0000000000000000000000000000000000000000000000000000000000000002"
           }
         },
         {
@@ -146,34 +154,45 @@
               "id": "sg_00000000000000000000000002",
               "project": "pj_00000000000000000000000001",
               "topic": "tp_00000000000000000000000002",
-              "kind": "ANSWER",
-              "title": "An answer",
+              "kind": "ARTIFACT",
+              "title": "Artifact spec.md",
               "body": {
-                "type": "answer.v1",
-                "pick": "yes",
-                "choice": null,
-                "text": ""
+                "type": "artifact.v1",
+                "name": "spec.md",
+                "kind": "TEXT",
+                "summary": "The spec.md",
+                "points": [
+                  "One point"
+                ],
+                "stored": {
+                  "key": "og_00000000000000000000000001/pj_00000000000000000000000001/sg_00000000000000000000000001/sg_00000000000000000000000002",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+                  "media_type": "text/markdown",
+                  "size": 2
+                },
+                "url": null,
+                "media_type": null,
+                "size": null,
+                "sha256": null
               },
-              "refs": [
-                "sg_00000000000000000000000001"
-              ],
-              "supersedes": null,
+              "refs": [],
+              "supersedes": "sg_00000000000000000000000001",
               "target": null,
               "request_for_approval": null,
               "about": null,
-              "emitted_at": "2026-01-15T09:00:04Z"
+              "emitted_at": "2026-01-15T09:00:07Z"
             },
             "author": {
-              "member": "mb_00000000000000000000000002",
-              "client_session": "sess-1",
+              "member": "mb_00000000000000000000000001",
+              "client_session": "s1",
               "actor": "AGENT"
             },
             "received_at": "2026-01-15T09:00:03Z",
             "seq": 6,
-            "chain": "sg_00000000000000000000000002",
-            "chain_version": 1,
+            "chain": "sg_00000000000000000000000001",
+            "chain_version": 2,
             "state": "IN_FORCE",
-            "content_hash": "0000000000000000000000000000000000000000000000000000000000000002"
+            "content_hash": "0000000000000000000000000000000000000000000000000000000000000004"
           }
         },
         {
@@ -183,12 +202,73 @@
           "type": "signal.state_changed",
           "signal": "sg_00000000000000000000000001",
           "old": "IN_FORCE",
-          "new": "ANSWERED",
-          "in_force": "sg_00000000000000000000000001"
+          "new": "SUPERSEDED",
+          "in_force": "sg_00000000000000000000000002"
+        },
+        {
+          "project": "pj_00000000000000000000000001",
+          "seq": 8,
+          "at": "2026-01-15T09:00:05Z",
+          "type": "signal.accepted",
+          "signal": {
+            "signal": {
+              "id": "sg_00000000000000000000000003",
+              "project": "pj_00000000000000000000000001",
+              "topic": "tp_00000000000000000000000003",
+              "kind": "ARTIFACT",
+              "title": "Artifact a.png",
+              "body": {
+                "type": "artifact.v1",
+                "name": "a.png",
+                "kind": "IMAGE",
+                "summary": "The a.png",
+                "points": [
+                  "One point"
+                ],
+                "stored": {
+                  "key": "og_00000000000000000000000001/pj_00000000000000000000000001/sg_00000000000000000000000003/sg_00000000000000000000000003",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000005",
+                  "media_type": "image/png",
+                  "size": 3
+                },
+                "url": null,
+                "media_type": null,
+                "size": null,
+                "sha256": null
+              },
+              "refs": [],
+              "supersedes": null,
+              "target": null,
+              "request_for_approval": null,
+              "about": null,
+              "emitted_at": "2026-01-15T09:00:04Z"
+            },
+            "author": {
+              "member": "mb_00000000000000000000000001",
+              "client_session": "s1",
+              "actor": "AGENT"
+            },
+            "received_at": "2026-01-15T09:00:05Z",
+            "seq": 8,
+            "chain": "sg_00000000000000000000000003",
+            "chain_version": 1,
+            "state": "IN_FORCE",
+            "content_hash": "0000000000000000000000000000000000000000000000000000000000000006"
+          }
+        },
+        {
+          "project": "pj_00000000000000000000000001",
+          "seq": 9,
+          "at": "2026-01-15T09:00:06Z",
+          "type": "artifact.archived",
+          "artifact": "sg_00000000000000000000000001",
+          "archived": true,
+          "note": "replaced by the wiki",
+          "by": "mb_00000000000000000000000001"
         }
       ],
       "cursors": {
-        "pj_00000000000000000000000001": 7
+        "pj_00000000000000000000000001": 9
       },
       "reset": []
     }

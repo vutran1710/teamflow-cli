@@ -2,7 +2,7 @@
   "kind": "event",
   "event": {
     "project": "pj_00000000000000000000000001",
-    "seq": 7,
+    "seq": 8,
     "at": "2026-01-15T09:00:00Z",
     "type": "signal.state_changed",
     "signal": "sg_00000000000000000000000001",
