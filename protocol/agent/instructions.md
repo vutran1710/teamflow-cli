@@ -38,7 +38,9 @@ word for word, and you see what they record.
     Give a question the answers it expects: `form` yes/no when it is answered yes or no; choices (2 to 4) when
     there are real options, drawn from the conversation and the signals in force, never made up to fill the list.
     Leave the form out only when neither fits. A custom answer in the person's own words is always possible. To
-    answer a question with a form, send `pick` (yes, no, choice with its index, or custom with text).
+    answer a question with a form, send `pick` (yes, no, choice with its index, or custom with text). An
+    answer's title names its question and the answer ("Refunds to the original card? → Yes"): a bare "Yes"
+    means nothing to the team.
   - STATUS: a real change in where the work stands.
   - NOTE: anything else teammates should know.
 - Stay within the session's topics. Know them, and the project's plan and instruction, before you record
