@@ -43,6 +43,19 @@ func ArtifactLines(st protocol.StoredSignal, body protocol.ArtifactBody) []strin
 	return lines
 }
 
+// pickText is what an answer picked: yes, no, a choice by its index, or its own words.
+func pickText(b protocol.AnswerBody) string {
+	switch b.Pick {
+	case "choice":
+		if b.Choice != nil {
+			return fmt.Sprintf("choice %d", *b.Choice)
+		}
+	case "custom":
+		return "own words"
+	}
+	return b.Pick
+}
+
 // SignalBlock is one signal word for word: its head (id, kind, state, topic, version, author), title, body and
 // what it refers to. topics are the project's topics by id; names the members' names by id.
 func SignalBlock(st protocol.StoredSignal, topics map[string]protocol.Topic, label string, names map[string]string) string {
@@ -70,6 +83,30 @@ func SignalBlock(st protocol.StoredSignal, topics map[string]protocol.Topic, lab
 		}
 		if b.Why != "" {
 			lines = append(lines, "  Why: "+b.Why)
+		}
+	case protocol.QuestionBody:
+		lines = append(lines, "  Summary: "+b.Summary)
+		for _, p := range b.Points {
+			lines = append(lines, "  - "+p)
+		}
+		if b.Why != "" {
+			lines = append(lines, "  Why: "+b.Why)
+		}
+		switch f := b.Form.(type) {
+		case protocol.YesNo:
+			lines = append(lines, "  Answer: yes, no, or your own words")
+		case protocol.Choices:
+			lines = append(lines, "  Answer: one of these, or your own words")
+			for i, c := range f.Choices {
+				lines = append(lines, fmt.Sprintf("  %d. %s", i, c))
+			}
+		}
+	case protocol.AnswerBody:
+		lines = append(lines, "  Picked: "+pickText(b))
+		for _, line := range strings.Split(b.Text, "\n") {
+			if strings.TrimSpace(line) != "" {
+				lines = append(lines, "  > "+line)
+			}
 		}
 	case protocol.CommentBody:
 		for i, line := range strings.Split(b.Text, "\n") {

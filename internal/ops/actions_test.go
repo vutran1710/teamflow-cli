@@ -623,3 +623,41 @@ func TestSignalGetMissPullsWhileLive(t *testing.T) {
 		t.Fatal("a miss trusted the live replica and never pulled")
 	}
 }
+
+func TestTypedQuestionAndAnswer(t *testing.T) {
+	m := newMachine(t, true)
+	m.srv.on("signal.emit", acceptedEmit)
+	body := func(draft map[string]any) map[string]any {
+		t.Helper()
+		if a := m.call("signal_emit", map[string]any{"signals": []any{draft}}).objs(t); a[0]["accepted"] != true {
+			t.Fatalf("signal_emit %v", a)
+		}
+		return m.params("signal.emit")["signal"].(map[string]any)["body"].(map[string]any)
+	}
+	q := body(map[string]any{"kind": "QUESTION", "topic": "Rounding", "title": "Which carrier?", "summary": "s",
+		"points": []any{"p"}, "form": map[string]any{"type": "choices", "choices": []any{"DHL", "GHN"}}})
+	if q["type"] != "question.v1" || !reflect.DeepEqual(q["form"], map[string]any{"type": "choices", "choices": []any{"DHL", "GHN"}}) ||
+		q["summary"] != "s" {
+		t.Fatalf("a typed question: %v", q)
+	}
+	open := body(map[string]any{"kind": "QUESTION", "topic": "Rounding", "title": "Why?", "summary": "s", "points": []any{"p"}})
+	if _, has := open["form"]; open["type"] != "key_points.v1" || has {
+		t.Fatalf("a question without a form is open: %v", open)
+	}
+	a := body(map[string]any{"kind": "ANSWER", "topic": "Rounding", "title": "GHN", "refs": []any{S1}, "pick": "choice",
+		"choice": 1, "text": "cheaper"})
+	if !reflect.DeepEqual(a, map[string]any{"type": "answer.v1", "pick": "choice", "choice": float64(1), "text": "cheaper"}) {
+		t.Fatalf("a typed answer: %v", a)
+	}
+	yes := body(map[string]any{"kind": "ANSWER", "topic": "Rounding", "title": "Yes", "refs": []any{S1}, "pick": "yes"})
+	if !reflect.DeepEqual(yes, map[string]any{"type": "answer.v1", "pick": "yes", "choice": nil, "text": ""}) {
+		t.Fatalf("a yes: %v", yes)
+	}
+	// A form on another kind, or a pick on a question, is refused before anything is sent.
+	for _, bad := range []map[string]any{
+		{"kind": "NOTE", "topic": "Rounding", "title": "x", "summary": "s", "points": []any{"p"}, "form": map[string]any{"type": "yes_no"}},
+		{"kind": "QUESTION", "topic": "Rounding", "title": "x", "summary": "s", "points": []any{"p"}, "pick": "yes"},
+	} {
+		wantErr(t, m.call("signal_emit", map[string]any{"signals": []any{bad}}), "signal 1: only")
+	}
+}

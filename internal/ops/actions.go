@@ -495,12 +495,46 @@ type signalDraft struct {
 	Approvers  []string `json:"approvers"`
 	Required   *int64   `json:"required"`
 	Due        *string  `json:"due"`
+	// A QUESTION's form ({"type": "yes_no"} or {"type": "choices", "choices": [...]}); none: an open question.
+	Form map[string]any `json:"form"`
+	// An ANSWER's pick (yes, no, choice, custom), the choice's index and its text; no pick: key points.
+	Pick   string `json:"pick"`
+	Choice *int64 `json:"choice"`
+	Text   string `json:"text"`
+}
+
+// typed says why a draft's form or pick is out of place, or "".
+func (d signalDraft) typed() string {
+	switch {
+	case d.Form != nil && d.Kind != "QUESTION":
+		return "only a QUESTION has a form"
+	case d.Pick != "" && d.Kind != "ANSWER":
+		return "only an ANSWER has a pick"
+	case d.Pick == "" && (d.Choice != nil || d.Text != ""):
+		return "choice and text go with a pick"
+	}
+	return ""
+}
+
+// body is the draft's body: a typed question or answer, or key points.
+func (d signalDraft) body() map[string]any {
+	switch {
+	case d.Form != nil:
+		return map[string]any{"type": "question.v1", "summary": d.Summary, "points": strs(d.Points), "why": d.Why,
+			"form": d.Form}
+	case d.Pick != "":
+		b := map[string]any{"type": "answer.v1", "pick": d.Pick, "text": d.Text}
+		if d.Choice != nil {
+			b["choice"] = *d.Choice
+		}
+		return b
+	}
+	return map[string]any{"type": "key_points.v1", "summary": d.Summary, "points": strs(d.Points), "why": d.Why}
 }
 
 // asSignal is the draft as a signal to send: topics and approvers still by name.
 func (d signalDraft) asSignal() map[string]any {
-	sig := map[string]any{"kind": d.Kind, "topic": d.Topic, "title": d.Title,
-		"body": map[string]any{"type": "key_points.v1", "summary": d.Summary, "points": strs(d.Points), "why": d.Why},
+	sig := map[string]any{"kind": d.Kind, "topic": d.Topic, "title": d.Title, "body": d.body(),
 		"refs": strs(d.Refs), "supersedes": d.Supersedes}
 	if len(d.Approvers) > 0 {
 		required := int64(len(d.Approvers))
@@ -527,6 +561,9 @@ func signalEmit(k *Call, in signalEmitIn) (any, error) {
 	}
 	drafts := make([]map[string]any, len(in.Signals))
 	for i, d := range in.Signals {
+		if why := d.typed(); why != "" {
+			return nil, bad("signal %d: %s", i+1, why)
+		}
 		drafts[i] = d.asSignal()
 	}
 	return k.c.Emit(k.ctx, sess.ID, drafts)

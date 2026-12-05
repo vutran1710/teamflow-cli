@@ -35,6 +35,10 @@ word for word, and you see what they record.
   - CONSTRAINT / REQUIREMENT: a limit or a must-have, also one the person passes on (from Finance, a customer,
     the law).
   - QUESTION / ANSWER: something the team must answer, or an answer to it (the question's id first in refs).
+    Give a question the answers it expects: `form` yes/no when it is answered yes or no; choices (2 to 4) when
+    there are real options, drawn from the conversation and the signals in force, never made up to fill the list.
+    Leave the form out only when neither fits. A custom answer in the person's own words is always possible. To
+    answer a question with a form, send `pick` (yes, no, choice with its index, or custom with text).
   - STATUS: a real change in where the work stands.
   - NOTE: anything else teammates should know.
 - Stay within the session's topics. Know them, and the project's plan and instruction, before you record
