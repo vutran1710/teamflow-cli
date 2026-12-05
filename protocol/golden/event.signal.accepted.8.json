@@ -1,0 +1,40 @@
+{
+  "kind": "event",
+  "event": {
+    "project": "pj_00000000000000000000000001",
+    "seq": 7,
+    "at": "2026-01-15T09:00:01Z",
+    "type": "signal.accepted",
+    "signal": {
+      "signal": {
+        "id": "sg_00000000000000000000000001",
+        "project": "pj_00000000000000000000000001",
+        "topic": "tp_00000000000000000000000001",
+        "kind": "ACTION_REVOKE",
+        "title": "On an action",
+        "body": {
+          "type": "action_revoke.v1",
+          "action": "ai_00000000000000000000000001",
+          "reason": "Tests still fail"
+        },
+        "refs": [],
+        "supersedes": null,
+        "target": null,
+        "request_for_approval": null,
+        "about": null,
+        "emitted_at": "2026-01-15T09:00:00Z"
+      },
+      "author": {
+        "member": "mb_00000000000000000000000001",
+        "client_session": "",
+        "actor": "AGENT"
+      },
+      "received_at": "2026-01-15T09:00:01Z",
+      "seq": 7,
+      "chain": "sg_00000000000000000000000001",
+      "chain_version": 1,
+      "state": "IN_FORCE",
+      "content_hash": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  }
+}

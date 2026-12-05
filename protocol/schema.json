@@ -4914,6 +4914,7 @@
     "SignalState": {
       "enum": [
         "IN_FORCE",
+        "ANSWERED",
         "PENDING",
         "REJECTED",
         "SUPERSEDED"

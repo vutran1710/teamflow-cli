@@ -2,7 +2,8 @@
   "kind": "rpc",
   "method": "signal.list",
   "params": {
-    "project": "pj_00000000000000000000000001"
+    "project": "pj_00000000000000000000000001",
+    "in_force_only": true
   },
   "response": {
     "jsonrpc": "2.0",
@@ -14,26 +15,18 @@
             "id": "sg_00000000000000000000000001",
             "project": "pj_00000000000000000000000001",
             "topic": "tp_00000000000000000000000001",
-            "kind": "ARTIFACT",
-            "title": "Artifact big.pdf",
+            "kind": "QUESTION",
+            "title": "Which carrier?",
             "body": {
-              "type": "artifact.v1",
-              "name": "big.pdf",
-              "kind": "DOCUMENT",
-              "summary": "The big.pdf",
+              "type": "question.v1",
+              "summary": "We need one before the rates table",
               "points": [
-                "One point"
+                "Rates differ by region"
               ],
-              "stored": {
-                "key": "og_00000000000000000000000001/pj_00000000000000000000000001/sg_00000000000000000000000001/sg_00000000000000000000000001",
-                "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
-                "media_type": "application/pdf",
-                "size": 5242880
-              },
-              "url": null,
-              "media_type": null,
-              "size": null,
-              "sha256": null
+              "why": "",
+              "form": {
+                "type": "yes_no"
+              }
             },
             "refs": [],
             "supersedes": null,
@@ -44,12 +37,46 @@
           },
           "author": {
             "member": "mb_00000000000000000000000001",
-            "client_session": "s1",
+            "client_session": "sess-1",
             "actor": "AGENT"
           },
           "received_at": "2026-01-15T09:00:01Z",
           "seq": 5,
           "chain": "sg_00000000000000000000000001",
+          "chain_version": 1,
+          "state": "ANSWERED",
+          "content_hash": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        {
+          "signal": {
+            "id": "sg_00000000000000000000000002",
+            "project": "pj_00000000000000000000000001",
+            "topic": "tp_00000000000000000000000001",
+            "kind": "ANSWER",
+            "title": "An answer",
+            "body": {
+              "type": "answer.v1",
+              "pick": "yes",
+              "choice": null,
+              "text": ""
+            },
+            "refs": [
+              "sg_00000000000000000000000001"
+            ],
+            "supersedes": null,
+            "target": null,
+            "request_for_approval": null,
+            "about": null,
+            "emitted_at": "2026-01-15T09:00:03Z"
+          },
+          "author": {
+            "member": "mb_00000000000000000000000002",
+            "client_session": "sess-1",
+            "actor": "AGENT"
+          },
+          "received_at": "2026-01-15T09:00:02Z",
+          "seq": 6,
+          "chain": "sg_00000000000000000000000002",
           "chain_version": 1,
           "state": "IN_FORCE",
           "content_hash": "0000000000000000000000000000000000000000000000000000000000000002"

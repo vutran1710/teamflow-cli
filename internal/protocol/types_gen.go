@@ -217,13 +217,14 @@ type SignalState string
 
 const (
 	SignalStateInForce    SignalState = "IN_FORCE"
+	SignalStateAnswered   SignalState = "ANSWERED"
 	SignalStatePending    SignalState = "PENDING"
 	SignalStateRejected   SignalState = "REJECTED"
 	SignalStateSuperseded SignalState = "SUPERSEDED"
 )
 
 // SignalStateValues are the values of SignalState, in the schema's order.
-var SignalStateValues = []SignalState{SignalStateInForce, SignalStatePending, SignalStateRejected, SignalStateSuperseded}
+var SignalStateValues = []SignalState{SignalStateInForce, SignalStateAnswered, SignalStatePending, SignalStateRejected, SignalStateSuperseded}
 
 // TaskKind: Asynchronous jobs the context server hands to the LLM server. More kinds come later
 // (e.g. create-action-list, draw-work-graph).

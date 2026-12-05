@@ -7,7 +7,7 @@
     "type": "signal.state_changed",
     "signal": "sg_00000000000000000000000001",
     "old": "IN_FORCE",
-    "new": "SUPERSEDED",
-    "in_force": "sg_00000000000000000000000002"
+    "new": "ANSWERED",
+    "in_force": "sg_00000000000000000000000001"
   }
 }

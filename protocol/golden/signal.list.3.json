@@ -2,8 +2,7 @@
   "kind": "rpc",
   "method": "signal.list",
   "params": {
-    "project": "pj_00000000000000000000000001",
-    "kind": "ACTION_RESULT"
+    "project": "pj_00000000000000000000000001"
   },
   "response": {
     "jsonrpc": "2.0",
@@ -15,15 +14,26 @@
             "id": "sg_00000000000000000000000001",
             "project": "pj_00000000000000000000000001",
             "topic": "tp_00000000000000000000000001",
-            "kind": "ACTION_RESULT",
-            "title": "Done: Draft",
+            "kind": "ARTIFACT",
+            "title": "Artifact big.pdf",
             "body": {
-              "type": "action_result.v1",
-              "action": "ai_00000000000000000000000001",
-              "outcome": "DONE",
-              "summary": "Did the work",
-              "points": [],
-              "blocker": ""
+              "type": "artifact.v1",
+              "name": "big.pdf",
+              "kind": "DOCUMENT",
+              "summary": "The big.pdf",
+              "points": [
+                "One point"
+              ],
+              "stored": {
+                "key": "og_00000000000000000000000001/pj_00000000000000000000000001/sg_00000000000000000000000001/sg_00000000000000000000000001",
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+                "media_type": "application/pdf",
+                "size": 5242880
+              },
+              "url": null,
+              "media_type": null,
+              "size": null,
+              "sha256": null
             },
             "refs": [],
             "supersedes": null,
@@ -34,15 +44,15 @@
           },
           "author": {
             "member": "mb_00000000000000000000000001",
-            "client_session": "",
+            "client_session": "s1",
             "actor": "AGENT"
           },
           "received_at": "2026-01-15T09:00:01Z",
-          "seq": 6,
+          "seq": 5,
           "chain": "sg_00000000000000000000000001",
           "chain_version": 1,
           "state": "IN_FORCE",
-          "content_hash": "0000000000000000000000000000000000000000000000000000000000000001"
+          "content_hash": "0000000000000000000000000000000000000000000000000000000000000002"
         }
       ],
       "next_after": null

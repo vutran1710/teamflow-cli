@@ -12,31 +12,33 @@
         "id": "sg_00000000000000000000000001",
         "project": "pj_00000000000000000000000001",
         "topic": "tp_00000000000000000000000001",
-        "kind": "ANSWER",
-        "title": "No: invoices keep full precision.",
+        "kind": "QUESTION",
+        "title": "Which carrier?",
         "body": {
-          "type": "comment.v1",
-          "text": "No: invoices keep full precision.\nAccounting needs exact totals."
+          "type": "key_points.v1",
+          "summary": "We need one before the rates table",
+          "points": [
+            "Rates differ by region"
+          ],
+          "why": ""
         },
-        "refs": [
-          "sg_00000000000000000000000002"
-        ],
+        "refs": [],
         "supersedes": null,
         "target": null,
         "request_for_approval": null,
         "about": null,
-        "emitted_at": "2026-01-15T09:00:01Z"
+        "emitted_at": "2026-01-15T09:00:00Z"
       },
       "author": {
         "member": "mb_00000000000000000000000001",
-        "client_session": "",
-        "actor": "MEMBER"
+        "client_session": "sess-1",
+        "actor": "AGENT"
       },
-      "received_at": "2026-01-15T09:00:00Z",
-      "seq": 6,
+      "received_at": "2026-01-15T09:00:01Z",
+      "seq": 5,
       "chain": "sg_00000000000000000000000001",
       "chain_version": 1,
-      "state": "IN_FORCE",
+      "state": "ANSWERED",
       "content_hash": "0000000000000000000000000000000000000000000000000000000000000001"
     }
   }

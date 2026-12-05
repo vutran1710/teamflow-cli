@@ -1,0 +1,43 @@
+{
+  "kind": "event",
+  "event": {
+    "project": "pj_00000000000000000000000001",
+    "seq": 6,
+    "at": "2026-01-15T09:00:00Z",
+    "type": "signal.accepted",
+    "signal": {
+      "signal": {
+        "id": "sg_00000000000000000000000001",
+        "project": "pj_00000000000000000000000001",
+        "topic": "tp_00000000000000000000000001",
+        "kind": "ANSWER",
+        "title": "An answer",
+        "body": {
+          "type": "answer.v1",
+          "pick": "yes",
+          "choice": null,
+          "text": ""
+        },
+        "refs": [
+          "sg_00000000000000000000000002"
+        ],
+        "supersedes": null,
+        "target": null,
+        "request_for_approval": null,
+        "about": null,
+        "emitted_at": "2026-01-15T09:00:01Z"
+      },
+      "author": {
+        "member": "mb_00000000000000000000000001",
+        "client_session": "sess-1",
+        "actor": "AGENT"
+      },
+      "received_at": "2026-01-15T09:00:00Z",
+      "seq": 6,
+      "chain": "sg_00000000000000000000000001",
+      "chain_version": 1,
+      "state": "IN_FORCE",
+      "content_hash": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  }
+}
